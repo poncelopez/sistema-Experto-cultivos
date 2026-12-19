@@ -1,0 +1,4 @@
+flask
+experta
+frozendict
+gunicorn

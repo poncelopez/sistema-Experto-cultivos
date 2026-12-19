@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultado del Diagnóstico</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <header class="hero">
+        <div>
+          <span class="hero-badge">INFORME TÉCNICO · CULTIVO: {{ diagnostico.cultivo | upper }}</span>
+          <h1>Resultado del Diagnóstico</h1>
+          <p>Recomendaciones generadas por el motor de reglas para <strong>{{ diagnostico.cultivo }}</strong>.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="2"/>
+            <path d="M8.5 12.5L11 15L16 9.5" stroke="#d8f3dc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="resultado-banner">
+          <div class="resultado-icono">🌱</div>
+          <div>
+            <div class="resultado-etiqueta">Cultivo: {{ diagnostico.cultivo }} · Prioridad: {{ diagnostico.severidad }}</div>
+            <h2 style="font-size: 20px; margin-bottom: 6px; color: #1b4332;">{{ diagnostico.titulo }}</h2>
+          </div>
+        </div>
+
+        <div class="pregunta-box" style="margin-top: 18px;">
+          <div class="pregunta-titulo" style="margin-bottom: 8px;">📌 Síntomas Marcados en "Sí"</div>
+          {% if sintomas_marcados %}
+            <ul style="margin: 0; padding-left: 20px; color: #1f2933; font-size: 14.5px; line-height: 1.6;">
+              {% for s in sintomas_marcados %}
+                <li>{{ s }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="resultado-texto" style="font-size: 14.5px;">Ninguno (todas las respuestas fueron "No").</p>
+          {% endif %}
+        </div>
+
+        <div class="pregunta-box">
+          <div class="pregunta-titulo" style="margin-bottom: 8px;">🧪 Productos / Insumos Sugeridos</div>
+          <p class="resultado-texto" style="font-size: 15px;">{{ diagnostico.productos }}</p>
+        </div>
+
+        <div class="pregunta-box">
+          <div class="pregunta-titulo" style="margin-bottom: 8px;">📋 Pasos Recomendados en Campo</div>
+          <p class="resultado-texto" style="font-size: 15px;">{{ diagnostico.acciones }}</p>
+        </div>
+
+        <a href="/" class="btn-secundario">Realizar otra consulta</a>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

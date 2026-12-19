@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Experto de Diagnóstico de Cultivos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <header class="hero">
+        <div>
+          <span class="hero-badge">SISTEMA EXPERTO AGRÍCOLA · FLASK + EXPERTA</span>
+          <h1>Diagnóstico Inteligente de Cultivos</h1>
+          <p>Selecciona el cultivo para cargar sus preguntas específicas y obtener diagnóstico, insumos y pasos en campo.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg width="60" height="60" viewBox="0 0 64 64" fill="none">
+            <path d="M32 54V26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            <path d="M32 36C20 36 13 28 13 18C24 18 32 25 32 36Z" fill="#95d5b2"/>
+            <path d="M32 28C44 28 51 20 51 10C40 10 32 17 32 28Z" fill="#d8f3dc"/>
+            <path d="M14 54H50" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="instruccion">
+          Elige el <strong>cultivo</strong>, responde las preguntas de ese cultivo y presiona <strong>Diagnosticar Cultivo</strong>.
+        </div>
+
+        <form method="POST" id="form-diagnostico">
+          <div class="pregunta-box">
+            <div class="pregunta-header" style="margin-bottom: 10px;">
+              <div class="icono-sintoma">🌾</div>
+              <div>
+                <label for="cultivo" class="pregunta-titulo">Selecciona el cultivo</label>
+                <div class="pregunta-sub">Cada cultivo tiene preguntas, diagnósticos e insumos propios.</div>
+              </div>
+            </div>
+            <div class="opciones">
+              <select id="cultivo" name="cultivo" style="width: 100%; max-width: 340px; padding: 10px 14px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 14px; font-weight: 600; background: #fff; color: #1f2933;">
+                <option value="cafe" selected>Café</option>
+                <option value="maiz">Maíz</option>
+                <option value="frijol">Frijol</option>
+                <option value="hortalizas">Hortalizas</option>
+                <option value="arroz">Arroz</option>
+              </select>
+            </div>
+          </div>
+
+          {% for cultivo_key, preguntas in preguntas_por_cultivo.items() %}
+            <div class="grupo-cultivo" data-cultivo="{{ cultivo_key }}" style="{% if cultivo_key != 'cafe' %}display: none;{% endif %}">
+              {% for campo, texto in preguntas.items() %}
+                <div class="pregunta-box">
+                  <div class="pregunta-header">
+                    <div class="icono-sintoma">🌱</div>
+                    <div>
+                      <div class="pregunta-titulo">{{ loop.index }}. {{ texto }}</div>
+                      <div class="pregunta-sub">Observación específica para {{ cultivo_key | capitalize }}.</div>
+                    </div>
+                  </div>
+                  <div class="opciones">
+                    <label class="opcion-pill">
+                      <input type="radio" name="{{ campo }}" value="si" {% if cultivo_key == 'cafe' %}required{% endif %}>
+                      <span class="pill-si">Sí</span>
+                    </label>
+                    <label class="opcion-pill">
+                      <input type="radio" name="{{ campo }}" value="no">
+                      <span class="pill-no">No</span>
+                    </label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <div class="acciones">
+            <button type="submit" class="btn-principal">Diagnosticar Cultivo</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <div class="footer-note">
+      Motor de inferencia basado en reglas con <strong>experta</strong> y <strong>Flask</strong>.
+    </div>
+  </div>
+
+  <script>
+    const selectCultivo = document.getElementById("cultivo");
+    const grupos = document.querySelectorAll(".grupo-cultivo");
+
+    function actualizarPreguntas() {
+      const elegido = selectCultivo.value;
+      grupos.forEach((grupo) => {
+        const activo = grupo.dataset.cultivo === elegido;
+        grupo.style.display = activo ? "block" : "none";
+
+        const inputsSi = grupo.querySelectorAll('input[type="radio"][value="si"]');
+        inputsSi.forEach((input) => {
+          input.required = activo;
+          if (!activo) {
+            const radiosGrupo = grupo.querySelectorAll(`input[name="${input.name}"]`);
+            radiosGrupo.forEach((r) => (r.checked = false));
+          }
+        });
+      });
+    }
+
+    selectCultivo.addEventListener("change", actualizarPreguntas);
+    actualizarPreguntas();
+  </script>
+</body>
+</html>
